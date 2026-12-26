@@ -8,6 +8,10 @@ function normalize(text) {
 export async function onRequestGet(context) {
   const ALL_CHUNKS = [...KNOWLEDGE_CHUNKS, ...chunkDocs(await loadDynamicDocs(context.env))];
   const url = new URL(context.request.url);
+  if (url.searchParams.get("docs")) {
+    const docs = await loadDynamicDocs(context.env);
+    return Response.json({documents: docs});
+  }
   const query = (url.searchParams.get("q") || "").trim();
   const limit = Math.min(20, Math.max(1, Number(url.searchParams.get("limit") || 5)));
   if (!query) {
