@@ -4637,5 +4637,5 @@
         autoGrow();
       })();
     </script>
-  <script>document.querySelectorAll("img[data-logo]").forEach(i=>{if(window.AVATAR)i.src=window.AVATAR;});</script></body>
+  <script>document.querySelectorAll("img[data-logo]").forEach(i=>{if(window.AVATAR)i.src=window.AVATAR;});</script><script>document.addEventListener("click",function(e){var b=e.target.closest("[data-goto]");if(!b)return;var t=document.getElementById(b.getAttribute("data-goto"));var m=document.getElementById("main");if(!t||!m)return;e.preventDefault();var top=t.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-12;m.scrollTo({top:top,behavior:"smooth"});},true);</script></body>
 </html>
