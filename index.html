@@ -4353,7 +4353,7 @@
             setSidebar(false);
             var target = document.getElementById(btn.getAttribute("data-goto"));
             if (target) {
-              var scroller = document.getElementById("messages");
+              var scroller = document.getElementById("main");
               if (scroller && scroller.contains(target)) {
                 var top = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 12;
                 scroller.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
