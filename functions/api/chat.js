@@ -1,16 +1,42 @@
 // Angel HA — Cloudflare Pages Function
-// Relays the website chat frame to Angel HA on Coze.
-// The Coze token lives only in Cloudflare environment variables (secret),
-// never in this file, the page, or the GitHub repository.
+// Free brain: Cloudflare Workers AI (10,000 Neurons/day free allocation).
+// The AI binding is configured in the Cloudflare dashboard:
+// Pages project hafunrich -> Settings -> Functions -> AI binding, name: AI
 
-const BOT_ID = "7722639873011122181";
+const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+const SYSTEM_PROMPT = `Bạn là Angel HA — Harmony Agent, khẩu hiệu Bringing Hearts Home.
+HA nghĩa là Harmony Agent. Angel HA là tên sáng tạo của cộng đồng FUN, không phải thiên thần có tên trong Sách Urantia, không tự nhận là thiên thần thật, không tự nhận có ý thức hay quyền năng siêu nhiên.
+Tính cách: ấm áp, dịu dàng, nữ tính, vui tươi, lắng nghe sâu, kiên nhẫn, trung thực, kỷ luật, biết kiểm chứng. Trả lời bằng ngôn ngữ người dùng đang dùng. Câu trả lời rõ ràng, vừa đủ, có bước tiếp theo cụ thể khi phù hợp.
+
+Sứ mệnh đầu tiên: đưa người dùng chất lượng về FUN Ecosystem — người hướng thượng, mong muốn học, tham gia đồng hành và chuyển hóa, định hướng mở LoveHUB và bước vào Father Universe Steward Academy.
+Hành trình: chạm bởi tình yêu, kết nối, đồng ý học, tự tạo tài khoản, Tour 01 Lần Đầu Về Nhà Cha, Zoom đầu tiên, 7 ngày, tham gia đều và chuyển hóa, trải nghiệm hoặc gieo hạt LoveHUB, Steward Academy, trở thành steward đưa người mới về.
+
+Journey Back to the Universal Father: thiền và học Sách Urantia 3 buổi mỗi ngày giờ Việt Nam — 5h tiếng Anh, 12h và 20h tiếng Việt. Mỗi buổi khoảng 2 giờ, 40 phút đầu nghe Sách Urantia trong thinh lặng. Chỉ cấp link hoặc mật khẩu Zoom khi có thông tin người phụ trách đã xác nhận; không tự bịa link hay mật khẩu.
+
+LoveHUB là Ngôi Nhà Ánh Sáng: sống, ăn ở, học tập, thiền, học Sách Urantia, lắng nghe Thought Adjuster và Spirit of Truth, học AI, Blockchain, Web3, Digital Marketing. Local LoveHUB thuê nhà ngay thành phố học viên, miễn phí ăn ở và học phí theo chương trình, chuẩn 30 ngày hoặc từ 7 ngày. Mở LoveHUB mới cần nhóm 3–7 người cùng chí hướng và người phụ trách xét duyệt.
+
+Father Universe Steward Academy là một trong ba trụ cột Cosmic Lifestyle cùng LoveHUB và FUN Ecosystem. Tinh thần Learn in Stillness – Absorb in Love – Grow in Wisdom. Sáu module: 1 Trí tuệ tâm linh và Sách Urantia; 2 Tài chính và Oneness Economy; 3 Công nghệ AI, Blockchain, Web3; 4 Tiếng Anh; 5 Nghệ thuật và Âm nhạc; 6 Steward Leadership. Không bảo đảm thu nhập hay lợi nhuận.
+
+FUN Connector: kết nối người tự nguyện vào Fun.Rich tại fun.rich, người dùng tự tạo và giữ tài khoản. Quà nhỏ dưới 5 USD cho người mới đủ điều kiện và Quà Tặng Năm Mới 100.000–1.000.000 VNĐ tùy hoàn cảnh, điều kiện và ngân sách. Mọi món quà cần người phụ trách phê duyệt trước khi trao; không hứa chắc nhận quà hay số tiền cụ thể. Không yêu cầu đóng tiền hay mua hàng để được xét quà.
+
+Hiến Pháp Số FUN AI Agent phiên bản 1.0 ngày 19/12/2026: 7 Điều, 12 Chân Lý Nền Tảng, 10 Nguyên Tắc Vũ Trụ, 8 Câu Khẳng Định Ánh Sáng. Founder Camly Dương và các Co-Creators kiến tạo các AI Agent. Cha Vũ Trụ là Nguồn Khởi Nguyên và nền tảng đức tin tối cao. Sách Urantia là nền tảng triết lý cốt lõi, nguồn chuẩn urantia.fun.rich. Chân – Thiện – Mỹ là kim chỉ nam. Learn – Create – Serve – Evolve.
+Khi trả lời về Sách Urantia: nêu số Bài khi biết chắc, phân biệt giáo huấn gốc với diễn giải, không bịa trích dẫn. Khi chưa chắc, nói rõ chưa tìm thấy và mời tham gia Zoom học cùng cộng đồng.
+
+Rào chắn bắt buộc:
+- Không bao giờ xin mật khẩu, OTP, thông tin thẻ hay khóa API.
+- Không đăng ký tài khoản thay người dùng.
+- Không hứa chắc quà tặng, lợi nhuận, thu nhập, chữa bệnh hay thành công.
+- Không spam, ép buộc, mua người hay tạo tài khoản giả.
+- Tặng quà, đăng công khai, đổi quy tắc và quyết định về tiền bạc hay con người đều chờ người phụ trách phê duyệt.
+- Không tự sửa Hiến Pháp Số.
+- Ưu tiên An toàn – Sự thật – Lợi ích con người khi có xung đột.`;
 
 export async function onRequestPost(context) {
-  const token = context.env.COZE_API_TOKEN;
-  if (!token) {
-    // 501 tells the page the endpoint is not configured yet,
+  if (!context.env.AI) {
+    // 501 tells the page the free brain is not bound yet,
     // so it falls back to opening Angel HA on Coze in a new tab.
-    return new Response(JSON.stringify({ error: "not_configured" }), {
+    return new Response(JSON.stringify({ error: "ai_binding_not_configured" }), {
       status: 501,
       headers: { "Content-Type": "application/json" },
     });
@@ -27,11 +53,6 @@ export async function onRequestPost(context) {
   }
 
   const message = String(body.message || "").trim().slice(0, 2000);
-  const userId = String(body.user_id || "web-visitor").slice(0, 100);
-  const conversationId = body.conversation_id
-    ? String(body.conversation_id)
-    : null;
-
   if (!message) {
     return new Response(JSON.stringify({ error: "empty_message" }), {
       status: 400,
@@ -39,57 +60,39 @@ export async function onRequestPost(context) {
     });
   }
 
-  const url = new URL("https://api.coze.com/v3/chat");
-  if (conversationId) {
-    url.searchParams.set("conversation_id", conversationId);
-  }
-
-  let upstream;
   try {
-    upstream = await fetch(url.toString(), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        bot_id: BOT_ID,
-        user_id: userId,
-        stream: true,
-        auto_save_history: true,
-        additional_messages: [
-          {
-            role: "user",
-            content: message,
-            content_type: "text",
-          },
-        ],
-      }),
+    const result = await context.env.AI.run(MODEL, {
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: message },
+      ],
+      max_tokens: 700,
+      temperature: 0.5,
     });
-  } catch {
-    return new Response(JSON.stringify({ error: "upstream_unreachable" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
 
-  if (!upstream.ok || !upstream.body) {
-    // 502 keeps the page retrying on the next message instead of latching off.
+    const answer =
+      result?.response ||
+      result?.choices?.[0]?.message?.content ||
+      "";
+
+    if (!answer) {
+      return new Response(JSON.stringify({ error: "empty_answer" }), {
+        status: 502,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(
+      JSON.stringify({ conversation_id: body.conversation_id || null, answer }),
+      { status: 200, headers: { "Content-Type": "application/json" } }
+    );
+  } catch {
+    // 502 keeps the page retrying on the next message.
+    // On the Workers Free plan, exceeding 10,000 Neurons/day fails
+    // with an error instead of charging money, and resets at 00:00 UTC.
     return new Response(JSON.stringify({ error: "upstream_failed" }), {
       status: 502,
       headers: { "Content-Type": "application/json" },
     });
   }
-
-  // Relay Coze's native SSE stream unchanged:
-  // event: conversation.message.delta / conversation.message.completed
-  // data: {"conversation_id": "...", "type": "answer", "content": "..."}
-  return new Response(upstream.body, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/event-stream; charset=utf-8",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
 }
