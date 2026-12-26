@@ -1,0 +1,23 @@
+import { KNOWLEDGE_CHUNKS } from "./knowledge.js";
+
+function normalize(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d");
+}
+
+export async function onRequestGet(context) {
+  const url = new URL(context.request.url);
+  const query = (url.searchParams.get("q") || "").trim();
+  const limit = Math.min(20, Math.max(1, Number(url.searchParams.get("limit") || 5)));
+  if (!query) {
+    const sources = [...new Set(KNOWLEDGE_CHUNKS.map((c) => c.source))];
+    return Response.json({ library: "Angel HA — Thư Viện Ánh Sáng", documents: sources, chunks: KNOWLEDGE_CHUNKS.length, usage: "GET /api/library?q=câu hỏi&limit=5" });
+  }
+  const words = [...new Set(normalize(query).split(/[^a-z0-9]+/).filter((w) => w.length >= 3))];
+  const results = KNOWLEDGE_CHUNKS.map((chunk) => {
+    const haystack = normalize(chunk.source + " " + chunk.text);
+    let score = 0;
+    for (const word of words) if (haystack.includes(word)) score += word.length >= 6 ? 2 : 1;
+    return { source: chunk.source, text: chunk.text, score };
+  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score).slice(0, limit);
+  return Response.json({ query, count: results.length, results });
+}
