@@ -4,6 +4,7 @@
 // Pages project hafunrich -> Settings -> Functions -> AI binding, name: AI
 
 import { KNOWLEDGE_CHUNKS } from "./knowledge.js";
+import { loadDynamicDocs, chunkDocs } from "./_docs.js";
 
 const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
@@ -15,10 +16,10 @@ function normalize(text) {
     .replace(/đ/g, "d");
 }
 
-function retrieveKnowledge(question, limit = 5) {
+function retrieveKnowledge(question, limit = 5, chunks = KNOWLEDGE_CHUNKS) {
   const words = [...new Set(normalize(question).split(/[^a-z0-9]+/).filter((w) => w.length >= 3))];
   if (!words.length) return "";
-  const scored = KNOWLEDGE_CHUNKS.map((chunk) => {
+  const scored = chunks.map((chunk) => {
     const haystack = normalize(chunk.source + " " + chunk.text);
     let score = 0;
     for (const word of words) {
@@ -91,7 +92,8 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const knowledge = retrieveKnowledge(message, 3);
+    const allChunks = [...KNOWLEDGE_CHUNKS, ...chunkDocs(await loadDynamicDocs(context.env))];
+    const knowledge = retrieveKnowledge(message, 3, allChunks);
     const systemContent = knowledge
       ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu):\n\n${knowledge}`
       : SYSTEM_PROMPT;
