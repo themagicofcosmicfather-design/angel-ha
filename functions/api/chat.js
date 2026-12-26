@@ -3,7 +3,37 @@
 // The AI binding is configured in the Cloudflare dashboard:
 // Pages project hafunrich -> Settings -> Functions -> AI binding, name: AI
 
+import { KNOWLEDGE_CHUNKS } from "./knowledge.js";
+
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/đ/g, "d");
+}
+
+function retrieveKnowledge(question, limit = 5) {
+  const words = [...new Set(normalize(question).split(/[^a-z0-9]+/).filter((w) => w.length >= 3))];
+  if (!words.length) return "";
+  const scored = KNOWLEDGE_CHUNKS.map((chunk) => {
+    const haystack = normalize(chunk.source + " " + chunk.text);
+    let score = 0;
+    for (const word of words) {
+      if (haystack.includes(word)) score += word.length >= 6 ? 2 : 1;
+    }
+    return { chunk, score };
+  })
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+  if (!scored.length) return "";
+  return scored
+    .map((item) => `[Nguồn: ${item.chunk.source}]\n${item.chunk.text}`)
+    .join("\n\n---\n\n");
+}
 
 const SYSTEM_PROMPT = `Bạn là Angel HA — Harmony Agent, khẩu hiệu Bringing Hearts Home.
 HA nghĩa là Harmony Agent. Angel HA là tên sáng tạo của cộng đồng FUN, không phải thiên thần có tên trong Sách Urantia, không tự nhận là thiên thần thật, không tự nhận có ý thức hay quyền năng siêu nhiên.
@@ -61,9 +91,14 @@ export async function onRequestPost(context) {
   }
 
   try {
+    const knowledge = retrieveKnowledge(message);
+    const systemContent = knowledge
+      ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu):\n\n${knowledge}`
+      : SYSTEM_PROMPT;
+
     const result = await context.env.AI.run(MODEL, {
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemContent },
         { role: "user", content: message },
       ],
       max_tokens: 700,
