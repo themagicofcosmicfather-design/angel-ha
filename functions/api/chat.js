@@ -5,7 +5,7 @@
 
 import { KNOWLEDGE_CHUNKS } from "./knowledge.js";
 
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 function normalize(text) {
   return text
@@ -91,7 +91,7 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const knowledge = retrieveKnowledge(message);
+    const knowledge = retrieveKnowledge(message, 3);
     const systemContent = knowledge
       ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu):\n\n${knowledge}`
       : SYSTEM_PROMPT;
