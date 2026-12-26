@@ -17,14 +17,26 @@ function normalize(text) {
 }
 
 function retrieveKnowledge(question, limit = 5, chunks = KNOWLEDGE_CHUNKS) {
-  const words = [...new Set(normalize(question).split(/[^a-z0-9]+/).filter((w) => w.length >= 3))];
+  const stop = new Set(["co","khong","gi","la","cua","va","cho","toi","ban","minh","the","nao","duoc","trong","mot","cac","nhung","hay","xin","muon","biet"]);
+  const rawWords = normalize(question).split(/[^a-z0-9]+/).filter(Boolean);
+  const words = [...new Set(rawWords.filter((w) => w.length >= 3 && !stop.has(w)))];
   if (!words.length) return "";
+  const phrases = [];
+  for (let i = 0; i + 1 < rawWords.length; i++) phrases.push(rawWords[i] + " " + rawWords[i+1]);
+  const accented = question.toLowerCase();
   const scored = chunks.map((chunk) => {
+    const title = normalize(chunk.source);
     const haystack = normalize(chunk.source + " " + chunk.text);
     let score = 0;
     for (const word of words) {
+      if (title.includes(word)) score += 6;
       if (haystack.includes(word)) score += word.length >= 6 ? 2 : 1;
     }
+    for (const phrase of phrases) {
+      if (title.includes(phrase)) score += 20;
+      if (haystack.includes(phrase)) score += 12;
+    }
+    if ((chunk.source + " " + chunk.text).toLowerCase().includes(accented)) score += 15;
     return { chunk, score };
   })
     .filter((item) => item.score > 0)
