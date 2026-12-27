@@ -17,5 +17,5 @@ list.appendChild(d);});}
 document.getElementById('q').addEventListener('input',render);
 Promise.all([fetch('/api/library?docs=1').then(r=>r.json()).then(d=>(d.documents||[]).map(x=>[x.title,x.content])).catch(()=>[]),
 ...[1,2,3,4,5,6].map(i=>fetch('/library-data-'+i+'.json').then(r=>r.json()).catch(()=>[]))])
-.then(parts=>{docs=parts.flat();render();if(docs.length)document.querySelector('.item')?.click();});
+.then(parts=>{docs=parts.flat().map(([t,c])=>[t.normalize('NFC'),c.normalize('NFC')]);render();if(docs.length)document.querySelector('.item')?.click();});
 </script></body></html>

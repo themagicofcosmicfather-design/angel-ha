@@ -54,7 +54,7 @@ async function loadImportedChunks(request){
   if(importedCache) return importedCache;
   try{
     const docs=[]; for(let i=1;i<=6;i++){ const r=await fetch(new URL('/library-data-'+i+'.json',request.url)); if(r.ok) docs.push(...await r.json()); } const chunks=[];
-    for(const [title,text] of docs){ for(let i=0;i<text.length;i+=1200){ chunks.push({source:title,text:text.slice(i,i+1200)}); } }
+    for(const [title,text] of docs){ for(let i=0;i<text.length;i+=1200){ chunks.push({source:title.normalize('NFC'),text:text.slice(i,i+1200).normalize('NFC')}); } }
     importedCache=chunks; return chunks;
   }catch{ return []; }
 }
