@@ -3977,6 +3977,15 @@ html[data-theme="light"] body{background:linear-gradient(160deg,#ffffff 0%,#eefa
 </div></section>
 <nav class="bottom-nav"><button data-goto="chatScreen">Trò chuyện</button><button data-goto="zoom-urantia">Zoom</button><button data-goto="hanh-trinh">7 ngày</button><button data-goto="thu-vien">Thư viện</button><button data-goto="ket-noi">Kết nối</button></nav>
 <script>document.querySelectorAll("#loopSteps .loop-step").forEach(function(b){b.onclick=function(){document.querySelectorAll("#loopSteps .loop-step").forEach(function(x){x.classList.remove("active")});b.classList.add("active");document.getElementById("loopText").textContent=b.dataset.step;};});</script>
+<section id="anh-sang-moi-ngay" class="section"><div class="content"><p class="section-kicker">Ánh Sáng Mỗi Ngày</p><h2 id="dailyTitle">Bài viết mới nhất từ Thư Viện Ánh Sáng</h2><p id="dailyText">Đang tải ánh sáng hôm nay…</p>
+<p><button id="shareBtn" style="border:0;border-radius:999px;padding:.8rem 1.6rem;background:linear-gradient(135deg,#c9a24b,#e6c87a);color:#173f3a;font-weight:700;cursor:pointer">Chia sẻ Angel HA cho bạn bè</button> <span id="shareMsg"></span></p>
+<h3 style="margin-top:2rem">Bảng Vinh Danh Yêu Thương</h3><p id="honorText">Khi những người bạn mới đầu tiên được kết nối và nhận quà yêu thương, tên vinh danh sẽ hiện tại đây.</p><div id="honorList"></div>
+</div></section>
+<script>
+fetch('/api/library?docs=1').then(r=>r.json()).then(d=>{var docs=d.documents||d.docs||[];if(docs.length){var a=docs[0];document.getElementById('dailyTitle').textContent=a.title;document.getElementById('dailyText').textContent=(a.content||'').slice(0,600)+'…';}}).catch(()=>{});
+document.getElementById('shareBtn').onclick=async function(){var data={title:'Angel HA — Bringing Hearts Home',text:'Mình mời bạn gặp Angel HA, đồng hành học Sách Urantia, thiền và kết nối yêu thương cùng FUN Ecosystem.',url:'https://ha.fun.rich'};try{if(navigator.share){await navigator.share(data);}else{await navigator.clipboard.writeText(data.text+' '+data.url);document.getElementById('shareMsg').textContent='Đã chép lời mời, bạn dán gửi bạn bè nhé.';}}catch(e){}};
+fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.getElementById('honorText').textContent=d.connections+' người bạn đã kết nối, '+d.gifted+' món quà yêu thương đã trao.';document.getElementById('honorList').innerHTML=d.honors.map(h=>'<p>✦ '+h.name+' — đã nhận quà yêu thương</p>').join('');}}).catch(()=>{});
+</script>
 </main>
     </div>
 
