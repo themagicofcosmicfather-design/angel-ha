@@ -95,7 +95,7 @@ export async function onRequestPost(context) {
     });
   }
 
-  const message = String(body.message || "").trim().slice(0, 12000);
+  const message = String(body.message || "").trim().slice(0, 30000);
   if (!message) {
     return new Response(JSON.stringify({ error: "empty_message" }), {
       status: 400,
