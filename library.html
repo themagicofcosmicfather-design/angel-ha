@@ -16,6 +16,6 @@ d.onclick=()=>{document.querySelectorAll('.item').forEach(x=>x.classList.remove(
 list.appendChild(d);});}
 document.getElementById('q').addEventListener('input',render);
 Promise.all([fetch('/api/library?docs=1').then(r=>r.json()).then(d=>(d.documents||[]).map(x=>[x.title,x.content])).catch(()=>[]),
-...[1,2,3,4,5,6].map(i=>fetch('/library-data-'+i+'.json').then(r=>r.json()).catch(()=>[]))])
+...Array.from({length:8},(_,i)=>i+1).map(i=>fetch('/library-data-'+i+'.json').then(r=>r.json()).catch(()=>[]))])
 .then(parts=>{docs=parts.flat().map(([t,c])=>{t=t.normalize('NFC');c=c.normalize('NFC');if(/^Bài viết \d{4}-\d{2}-\d{2}$/.test(t)){const line=c.split('\n').map(x=>x.replace(/^[\s🌪️🌈✨💛❤️🩷🌟⭐🔥💎🙏]+/u,'').trim()).find(x=>x.length>8);if(line)t=line.slice(0,90)+' — '+t.replace('Bài viết ','');}return[t,c];});render();if(docs.length)document.querySelector('.item')?.click();});
 </script></body></html>
