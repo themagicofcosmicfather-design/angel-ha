@@ -19,14 +19,14 @@ function normalize(text) {
 function retrieveKnowledge(question, limit = 5, chunks = KNOWLEDGE_CHUNKS) {
   const stop = new Set(["co","khong","gi","la","cua","va","cho","toi","ban","minh","the","nao","duoc","trong","mot","cac","nhung","hay","xin","muon","biet"]);
   const rawWords = normalize(question).split(/[^a-z0-9]+/).filter(Boolean);
-  const words = [...new Set(rawWords.filter((w) => w.length >= 3 && !stop.has(w)))];
+  const words = [...new Set(rawWords.filter((w) => w.length >= 3 && !stop.has(w)))].slice(0,60);
   if (!words.length) return "";
   const phrases = [];
-  for (let i = 0; i + 1 < rawWords.length; i++) phrases.push(rawWords[i] + " " + rawWords[i+1]);
+  for (let i = 0; i + 1 < Math.min(rawWords.length,81); i++) phrases.push(rawWords[i] + " " + rawWords[i+1]);
   const accented = question.toLowerCase();
   const scored = chunks.map((chunk) => {
-    const title = normalize(chunk.source);
-    const haystack = normalize(chunk.source + " " + chunk.text);
+    const title = chunk._t || normalize(chunk.source);
+    const haystack = chunk._h || normalize(chunk.source + " " + chunk.text);
     let score = 0;
     for (const word of words) {
       if (title.includes(word)) score += 6;
@@ -53,8 +53,8 @@ let importedCache=null;
 async function loadImportedChunks(request){
   if(importedCache) return importedCache;
   try{
-    const docs=[]; for(let i=1;i<=8;i++){ const r=await fetch(new URL('/library-data-'+i+'.json',request.url)); if(r.ok) docs.push(...await r.json()); } const chunks=[];
-    for(const [title,text] of docs){ for(let i=0;i<text.length;i+=1200){ chunks.push({source:title.normalize('NFC'),text:text.slice(i,i+1200).normalize('NFC')}); } }
+    const parts=await Promise.all([1,2,3,4,5,6,7,8].map(async i=>{const r=await fetch(new URL('/library-data-'+i+'.json',request.url));return r.ok?await r.json():[]})); const docs=parts.flat(); const chunks=[];
+    for(const [title,text] of docs){ for(let i=0;i<text.length;i+=1200){ const src=title.normalize('NFC'),txt=text.slice(i,i+1200).normalize('NFC');chunks.push({source:src,text:txt,_t:normalize(src),_h:normalize(src+' '+txt)}); } }
     importedCache=chunks; return chunks;
   }catch{ return []; }
 }
