@@ -153,7 +153,7 @@ export async function onRequestPost(context) {
         ...(Array.isArray(body.history)?body.history.slice(-8).filter(h=>h&&(h.role==="user"||h.role==="assistant")&&h.content).map(h=>({role:h.role,content:String(h.content).slice(0,2000)})):[]),
         { role: "user", content: message },
       ],
-      max_tokens: 600,
+      max_tokens: 1000,
       temperature: 0.5,
     }); }catch(e){ result = await context.env.AI.run(MODEL,{messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:message}],max_tokens:500,temperature:0.5}); }
 
