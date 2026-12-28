@@ -4643,6 +4643,7 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
               if (data && data.conversation_id) conversationId = data.conversation_id;
               if (data && (data.answer || data.content)) {
                 answer = data.answer || data.content;
+                chatHistory.push({role:"assistant",content:answer});saveHistory();
                 showAnswer();
               }
             });
@@ -4699,6 +4700,7 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
             showFallback();
           }
         });
+        chatHistory.slice(-20).forEach(function(h){if(h.role==="user")addUserMsg(h.content);else if(h.role==="assistant")addBotMsg("<p>"+String(h.content).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n/g,"<br>")+"</p>")});
         autoGrow();
       })();
     </script>
