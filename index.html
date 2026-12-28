@@ -4510,6 +4510,8 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
            - Khi chưa có hàm đó, Angel HA trả lời ngay tại đây theo các chủ đề
              gợi ý. Khóa bí mật không bao giờ nằm trong trang công khai này. */
         var conversationId = null;
+        var chatHistory=[];try{chatHistory=JSON.parse(localStorage.getItem("angelHaHistory")||"[]")}catch(e){}
+        function saveHistory(){try{localStorage.setItem("angelHaHistory",JSON.stringify(chatHistory.slice(-40)))}catch(e){}}
         var endpointDown = false;
         var visitorId = "web-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
@@ -4615,11 +4617,13 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
 
           var controller = window.AbortController ? new AbortController() : null;
           var timer = controller ? window.setTimeout(function () { controller.abort(); }, 90000) : null;
+          chatHistory.push({role:"user",content:text});saveHistory();
           return fetch("/api/chat", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               message: text,
+              history: chatHistory.slice(-8),
               conversation_id: conversationId,
               user_id: visitorId
             }),
