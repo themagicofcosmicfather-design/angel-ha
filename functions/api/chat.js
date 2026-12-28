@@ -49,13 +49,15 @@ function retrieveKnowledge(question, limit = 5, chunks = KNOWLEDGE_CHUNKS) {
 }
 
 
-let importedCache=null;
+let importedCache=null;let importedIndex=null;
 async function loadImportedChunks(request){
   if(importedCache) return importedCache;
   try{
     const parts=await Promise.all([1,2,3,4,5,6,7,8].map(async i=>{const r=await fetch(new URL('/library-data-'+i+'.json',request.url));return r.ok?await r.json():[]})); const docs=parts.flat(); const chunks=[];
     for(const [title,text] of docs){ for(let i=0;i<text.length;i+=1200){ const src=title.normalize('NFC'),txt=text.slice(i,i+1200).normalize('NFC');chunks.push({source:src,text:txt,_t:normalize(src),_h:normalize(src+' '+txt)}); } }
-    importedCache=chunks; return chunks;
+    importedCache=chunks; importedIndex=new Map();
+    chunks.forEach((c,id)=>{const seen=new Set(c._h.split(/[^a-z0-9]+/).filter(w=>w.length>=3)); seen.forEach(w=>{if(!importedIndex.has(w))importedIndex.set(w,[]); importedIndex.get(w).push(id);});});
+    return chunks;
   }catch{ return []; }
 }
 
@@ -115,10 +117,19 @@ export async function onRequestPost(context) {
   }
 
   try {
-    const allChunks = [...KNOWLEDGE_CHUNKS, ...chunkDocs(await loadDynamicDocs(context.env)), ...(await loadImportedChunks(context.request))];
+    const imported = await loadImportedChunks(context.request);
+    let candidates = imported;
+    if (importedIndex) {
+      const qwords=[...new Set(normalize(message).split(/[^a-z0-9]+/).filter(w=>w.length>=3))].slice(0,60);
+      const hits=new Map();
+      qwords.forEach(w=>{(importedIndex.get(w)||[]).forEach(id=>hits.set(id,(hits.get(id)||0)+1));});
+      candidates=[...hits.entries()].sort((a,b)=>b[1]-a[1]).slice(0,250).map(([id])=>imported[id]);
+      if(!candidates.length) candidates=imported.slice(0,250);
+    }
+    const allChunks = [...KNOWLEDGE_CHUNKS, ...chunkDocs(await loadDynamicDocs(context.env)), ...candidates];
     const knowledge = retrieveKnowledge(message, 3, allChunks);
     const systemContent = knowledge
-      ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu):\n\n${knowledge}`
+      ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu, cuối câu trả lời nêu ngắn gọn nguồn đã dùng theo tên tài liệu trong dấu ngoặc vuông):\n\n${knowledge}`
       : SYSTEM_PROMPT;
 
     const result = await context.env.AI.run(MODEL, {
