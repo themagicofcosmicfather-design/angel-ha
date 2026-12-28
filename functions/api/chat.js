@@ -136,7 +136,7 @@ export async function onRequestPost(context) {
     const localKnowledge = retrieveKnowledge(message, 3, allChunks);
     const knowledge = [semanticText, localKnowledge].filter(Boolean).join('\n\n');
     const systemContent = knowledge
-      ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu, cuối câu trả lời nêu ngắn gọn nguồn đã dùng theo tên tài liệu trong dấu ngoặc vuông):\n\n${knowledge}`
+      ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này làm nền, tổng hợp và mở rộng bằng trí tuệ của mình để trả lời sâu sắc, sáng tạo, hiệu quả và có hành động cụ thể, không sao chép máy móc, không bịa số liệu hay sự kiện ngoài tài liệu, phân biệt rõ điều tài liệu nói và gợi ý sáng tạo của mình, không ghi nguồn ở cuối câu trả lời):\n\n${knowledge}`
       : SYSTEM_PROMPT;
 
     const result = await context.env.AI.run(MODEL, {
