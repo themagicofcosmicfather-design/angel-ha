@@ -3372,7 +3372,7 @@ html[data-theme="light"] body{background:linear-gradient(160deg,#ffffff 0%,#eefa
           </button><button type="button" class="side-item" data-goto="ket-noi"><span><span style="display:inline-block;width:1.35em;text-align:center;font-size:1.25em;vertical-align:-.08em">♡</span>Kết Nối Yêu Thương</span></button>
         </nav>
 
-        <div class="side-history"><div class="side-label">LỊCH SỬ TRÒ CHUYỆN</div><div id="historyList"></div></div><div class="side-spacer"></div>
+        <div class="side-history"><div class="side-label">LỊCH SỬ TRÒ CHUYỆN</div><input id="historySearch" placeholder="Tìm lịch sử..." style="width:92%;margin:4px;padding:7px;border-radius:10px;border:1px solid #ccc"><div id="historyList"></div><button type="button" class="side-item" id="exportChat">⬇ Xuất đoạn chat</button><button type="button" class="side-item" id="clearChat">🗑 Xóa lịch sử</button></div><div class="side-spacer"></div>
         <div class="side-founder" data-i18n-html="sideFounder">
           <b>Cha Vũ Trụ</b> — Nguồn Khởi Nguyên, nền tảng đức tin và định hướng tinh thần tối cao<br />
           Founder <b>Camly Dương</b> (Mẹ Camly) và các Co-Creators<br />
@@ -4721,6 +4721,11 @@ document.getElementById('speakBtn').onclick=function(){var bots=document.querySe
 var users=h.filter(function(x){return x.role==='user'}).slice(-10).reverse();
 if(!users.length){list.innerHTML='<div style="padding:6px 10px;opacity:.65;font-size:.9em">Chưa có lịch sử</div>';return}
 users.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='side-item';b.textContent=x.content.slice(0,42);b.title=x.content;b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};list.appendChild(b)});
+})();
+</script><script>
+(function(){var q=document.getElementById('historySearch');if(q)q.oninput=function(){document.querySelectorAll('#historyList .side-item').forEach(function(b){b.style.display=b.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none'})};
+var ex=document.getElementById('exportChat');if(ex)ex.onclick=function(){var h=localStorage.getItem('angelHaHistory')||'[]';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'application/json'}));a.download='angel-ha-chat.json';a.click()};
+var cl=document.getElementById('clearChat');if(cl)cl.onclick=function(){if(confirm('Xóa toàn bộ lịch sử trò chuyện trên trình duyệt này?')){localStorage.removeItem('angelHaHistory');location.reload()}};
 })();
 </script></body>
 </html>
