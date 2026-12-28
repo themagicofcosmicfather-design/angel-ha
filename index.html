@@ -4684,7 +4684,12 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
           }
           if (endpointLikely() && !endpointDown && window.fetch) {
             streamFromAgent(text).then(function (answered) {
-              if (!answered) showFallback();
+              if (answered) return null;
+              return streamFromAgent(text);
+            }).then(function (answered) {
+              if (answered === false) {
+                addBotMsg("<p>Mình xin lỗi bạn, kết nối vừa gián đoạn nên mình chưa trả lời được câu này. Bạn gửi lại giúp mình nhé, mình sẽ trả lời đầy đủ ngay.</p>", "fallback");
+              }
             });
           } else {
             showFallback();
