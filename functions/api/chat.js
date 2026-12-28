@@ -127,7 +127,14 @@ export async function onRequestPost(context) {
       if(!candidates.length) candidates=imported.slice(0,250);
     }
     const allChunks = [...KNOWLEDGE_CHUNKS, ...chunkDocs(await loadDynamicDocs(context.env)), ...candidates];
-    const knowledge = retrieveKnowledge(message, 3, allChunks);
+    let semanticText='';
+    try{
+      const sr=await fetch('https://ns-cdfce754-c055-4cc6-a454-e55c8e35256e.search.ai.cloudflare.com/search',{method:'POST',headers:{'content-type':'application/json','Origin':'https://ha.fun.rich'},body:JSON.stringify({messages:[{role:'user',content:message}]})});
+      if(sr.ok){const sj=await sr.json();const data=(sj.result&&sj.result.chunks)||[];
+        semanticText=data.slice(0,4).map(d=>'['+(((d.item&&d.item.key)||'Thư Viện Ánh Sáng'))+']\n'+(d.text||'').slice(0,1400)).join('\n\n');}
+    }catch(e){}
+    const localKnowledge = retrieveKnowledge(message, 3, allChunks);
+    const knowledge = [semanticText, localKnowledge].filter(Boolean).join('\n\n');
     const systemContent = knowledge
       ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này, không bịa ngoài tài liệu, cuối câu trả lời nêu ngắn gọn nguồn đã dùng theo tên tài liệu trong dấu ngoặc vuông):\n\n${knowledge}`
       : SYSTEM_PROMPT;
