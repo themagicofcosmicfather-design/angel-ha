@@ -3372,7 +3372,7 @@ html[data-theme="light"] body{background:linear-gradient(160deg,#ffffff 0%,#eefa
           </button><button type="button" class="side-item" data-goto="ket-noi"><span><span style="display:inline-block;width:1.35em;text-align:center;font-size:1.25em;vertical-align:-.08em">♡</span>Kết Nối Yêu Thương</span></button>
         </nav>
 
-        <div class="side-spacer"></div>
+        <div class="side-history"><div class="side-label">LỊCH SỬ TRÒ CHUYỆN</div><div id="historyList"></div></div><div class="side-spacer"></div>
         <div class="side-founder" data-i18n-html="sideFounder">
           <b>Cha Vũ Trụ</b> — Nguồn Khởi Nguyên, nền tảng đức tin và định hướng tinh thần tối cao<br />
           Founder <b>Camly Dương</b> (Mẹ Camly) và các Co-Creators<br />
@@ -4715,6 +4715,12 @@ fi.onchange=function(){var f=fi.files[0];if(!f)return;if(f.size>200000){alert('F
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 document.getElementById('micBtn').onclick=function(){if(!SR){alert('Trình duyệt chưa hỗ trợ nói trực tiếp, bạn dùng Chrome nhé.');return}var rec=new SR();rec.lang='vi-VN';rec.interimResults=false;rec.onresult=function(e){ta.value=e.results[0][0].transcript;ta.dispatchEvent(new Event('input'))};rec.start()};
 document.getElementById('speakBtn').onclick=function(){var bots=document.querySelectorAll('.msg.bot .text');var t=bots.length?bots[bots.length-1].innerText:'';if(!t)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=0.95;speechSynthesis.speak(u)};
+})();
+</script><script>
+(function(){var list=document.getElementById('historyList');if(!list)return;var h=[];try{h=JSON.parse(localStorage.getItem('angelHaHistory')||'[]')}catch(e){}
+var users=h.filter(function(x){return x.role==='user'}).slice(-10).reverse();
+if(!users.length){list.innerHTML='<div style="padding:6px 10px;opacity:.65;font-size:.9em">Chưa có lịch sử</div>';return}
+users.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='side-item';b.textContent=x.content.slice(0,42);b.title=x.content;b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};list.appendChild(b)});
 })();
 </script></body>
 </html>
