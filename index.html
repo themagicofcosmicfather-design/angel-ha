@@ -4722,6 +4722,6 @@ function autoTheme(){var d=new Date(),m=d.getMonth()+1,day=d.getDate();if(m==12&
 var sel=document.getElementById('themeSelect'),gr=document.getElementById('holidayGreeting');
 function apply(v){var t=themes[v==='auto'?autoTheme():v];document.body.style.background=t[0];gr.textContent=t[1];localStorage.setItem('angelHaTheme',v)}
 sel.value=localStorage.getItem('angelHaTheme')||'auto';apply(sel.value);sel.onchange=function(){apply(sel.value)};
-var tb=document.querySelector('.topbar');if(tb&&tb.parentNode)tb.appendChild(document.getElementById('holidayBar'));
+var tb=document.querySelector('.topbar');if(tb&&tb.parentNode)tb.appendChild(document.getElementById('holidayBar'));document.body.appendChild(document.getElementById('holidayGreeting'));
 })();</script></body>
 </html>
