@@ -4458,7 +4458,7 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
           render();
         })();
 
-        function newChat() {
+        function newChat() { try{var convs=JSON.parse(localStorage.getItem("angelHaConversations")||"[]");if(chatHistory.length){convs.unshift({id:Date.now(),title:(chatHistory.find(function(h){return h.role==="user"})||{}).content||"Cuộc trò chuyện",messages:chatHistory});localStorage.setItem("angelHaConversations",JSON.stringify(convs.slice(0,30)))}chatHistory=[];localStorage.removeItem("angelHaHistory")}catch(e){}
           setSidebar(false);
           conversationId = null;
           messages.innerHTML = "";
@@ -4709,10 +4709,9 @@ document.getElementById('micBtn').onclick=function(){if(!SR){alert('Trình duy�
 document.getElementById('speakBtn').onclick=function(){var bots=document.querySelectorAll('.msg.bot .text');var t=bots.length?bots[bots.length-1].innerText:'';if(!t)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.rate=0.95;speechSynthesis.speak(u)};
 })();
 </script><script>
-(function(){var list=document.getElementById('historyList');if(!list)return;var h=[];try{h=JSON.parse(localStorage.getItem('angelHaHistory')||'[]')}catch(e){}
-var users=h.filter(function(x){return x.role==='user'}).slice(-10).reverse();
-if(!users.length){list.innerHTML='<div style="padding:6px 10px;opacity:.65;font-size:.9em">Chưa có lịch sử</div>';return}
-users.forEach(function(x){var b=document.createElement('button');b.type='button';b.className='side-item';b.textContent=x.content.slice(0,42);b.title=x.content;b.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};list.appendChild(b)});
+(function(){var list=document.getElementById('historyList');if(!list)return;var convs=[];try{convs=JSON.parse(localStorage.getItem('angelHaConversations')||'[]')}catch(e){}var cur=[];try{cur=JSON.parse(localStorage.getItem('angelHaHistory')||'[]')}catch(e){}if(cur.length)convs.unshift({id:'current',title:(cur.find(function(x){return x.role==='user'})||{}).content||'Cuộc trò chuyện hiện tại',messages:cur});
+if(!convs.length){list.innerHTML='<div style="padding:6px 10px;opacity:.65">Chưa có lịch sử</div>';return}
+convs.slice(0,20).forEach(function(c){var b=document.createElement('button');b.type='button';b.className='side-item';b.textContent=String(c.title).slice(0,42);b.title=c.title;b.onclick=function(){localStorage.setItem('angelHaHistory',JSON.stringify(c.messages));location.reload()};list.appendChild(b)});
 })();
 </script><script>
 (function(){var q=document.getElementById('historySearch');if(q)q.oninput=function(){document.querySelectorAll('#historyList .side-item').forEach(function(b){b.style.display=b.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none'})};
