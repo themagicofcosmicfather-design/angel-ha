@@ -4068,7 +4068,7 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
           document.getElementById("newChatTopBtn").setAttribute("aria-label", ui.newChat);
           langBtn.setAttribute("aria-label", ui.lang);
           var extra = { vi: ["Hiện câu hỏi gợi ý", "Gửi tin nhắn"], en: ["Show suggested questions", "Send message"], zh: ["显示建议问题", "发送消息"], ko: ["추천 질문 보기", "메시지 보내기"], ja: ["おすすめの質問を表示", "メッセージを送信"], fr: ["Afficher les questions suggérées", "Envoyer le message"], es: ["Mostrar preguntas sugeridas", "Enviar mensaje"] };
-          document.getElementById("plusBtn").setAttribute("aria-label", extra[lang][0]);
+          (document.getElementById("plusBtn")||document.createElement("button")).setAttribute("aria-label", extra[lang][0]);
           document.getElementById("sendBtn").setAttribute("aria-label", extra[lang][1]);
           var note = document.getElementById("constLangNote");
           if (note) {
@@ -4472,7 +4472,7 @@ fetch('/api/honor').then(r=>r.json()).then(d=>{if(d.connections>=10){document.ge
         document.getElementById("newChatBtn").addEventListener("click", newChat);
         document.getElementById("newChatTopBtn").addEventListener("click", newChat);
 
-        plusBtn.addEventListener("click", function () {
+        (plusBtn||document.createElement("button")).addEventListener("click", function () {
           var show = !chips.classList.contains("show");
           (chips.classList&&chips.classList.toggle("show", show));
           plusBtn.classList.toggle("open", show);
