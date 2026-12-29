@@ -4715,7 +4715,7 @@ convs.slice(0,20).forEach(function(c){var b=document.createElement('button');b.t
 })();
 </script><script>
 (function(){var q=document.getElementById('historySearch');if(q)q.oninput=function(){document.querySelectorAll('#historyList .side-item').forEach(function(b){b.style.display=b.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none'})};
-var ex=document.getElementById('exportChat');if(ex)ex.onclick=function(){var h=localStorage.getItem('angelHaHistory')||'[]';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'application/json'}));a.download='angel-ha-chat.json';a.click()};
+var ex=document.getElementById('exportChat');if(ex)ex.onclick=function(){var h=[];try{h=JSON.parse(localStorage.getItem('angelHaHistory')||'[]')}catch(e){}var txt=h.map(function(x){return (x.role==='user'?'Bạn: ':'Angel HA: ')+x.content}).join('\n\n');var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='angel-ha-chat.txt';a.click()};
 var cl=document.getElementById('clearChat');if(cl)cl.onclick=function(){if(confirm('Xóa toàn bộ lịch sử trò chuyện trên trình duyệt này?')){localStorage.removeItem('angelHaHistory');location.reload()}};
 })();
 </script></body>
