@@ -116,7 +116,7 @@ export async function onRequestPost(context) {
     });
   }
 
-  const message = String(body.message || "").trim().slice(0, 12000);
+  const message = String(body.message || "").trim().slice(0, 12000); const image = typeof body.image==="string" && body.image.startsWith("data:image/") ? body.image.slice(0,2500000) : "";
   if (!message) {
     return new Response(JSON.stringify({ error: "empty_message" }), {
       status: 400,
@@ -147,7 +147,8 @@ export async function onRequestPost(context) {
       ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này làm nền, tổng hợp và mở rộng bằng trí tuệ của mình để trả lời sâu sắc, sáng tạo, hiệu quả và có hành động cụ thể, không sao chép máy móc, không bịa số liệu hay sự kiện ngoài tài liệu, phân biệt rõ điều tài liệu nói và gợi ý sáng tạo của mình, không ghi nguồn ở cuối câu trả lời):\n\n${knowledge}`
       : SYSTEM_PROMPT;
 
-    let result; try{ result = await context.env.AI.run(MODEL, {
+    let result; if(image){ try{ result = await context.env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:[{type:"text",text:message},{type:"image_url",image_url:{url:image}}]}],max_tokens:1000,temperature:0.5}); }catch(e){ result=null; } }
+    if(!result) try{ result = await context.env.AI.run(MODEL, {
       messages: [
         { role: "system", content: systemContent },
         ...(Array.isArray(body.history)?body.history.slice(-8).filter(h=>h&&(h.role==="user"||h.role==="assistant")&&h.content).map(h=>({role:h.role,content:String(h.content).slice(0,2000)})):[]),
