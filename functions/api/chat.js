@@ -147,7 +147,7 @@ export async function onRequestPost(context) {
       ? `${SYSTEM_PROMPT}\n\nKIẾN THỨC TRA CỨU ĐƯỢC TỪ KHO TÀI LIỆU ANGEL HA (ưu tiên dùng các đoạn này làm nền, tổng hợp và mở rộng bằng trí tuệ của mình để trả lời sâu sắc, sáng tạo, hiệu quả và có hành động cụ thể, không sao chép máy móc, không bịa số liệu hay sự kiện ngoài tài liệu, phân biệt rõ điều tài liệu nói và gợi ý sáng tạo của mình, không ghi nguồn ở cuối câu trả lời):\n\n${knowledge}`
       : SYSTEM_PROMPT;
 
-    let result; if(image){ try{ await context.env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{prompt:"agree"}); }catch(e){} try{ result = await context.env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:message}],image:image,max_tokens:1000,temperature:0.5}); }catch(e){ result=null; } }
+    let result; if(image){ try{ await context.env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{prompt:"agree"}); }catch(e){} try{ result = await context.env.AI.run("@cf/meta/llama-3.2-11b-vision-instruct",{messages:[{role:"system",content:SYSTEM_PROMPT},{role:"user",content:message}],image:Array.from(Uint8Array.from(atob(image.split(",")[1]||""),c=>c.charCodeAt(0))),max_tokens:1000,temperature:0.5}); }catch(e){ result=null; } }
     if(!result) try{ result = await context.env.AI.run(MODEL, {
       messages: [
         { role: "system", content: systemContent },
